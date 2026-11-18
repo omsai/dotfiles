@@ -337,7 +337,8 @@ See URL `https://emacs.stackexchange.com/a/31009;."
   (setq org-agenda-span 14)
   (setq org-agenda-start-on-weekday 0)
   (setq org-agenda-use-time-grid nil))
-(use-package org-kanban)
+(use-package org-kanban
+  :ensure nil)
 ;; Org-ref.
 ;; (use-package org-ref
 ;;   :config
