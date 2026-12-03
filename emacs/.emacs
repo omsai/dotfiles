@@ -63,6 +63,37 @@ See URL `https://emacs.stackexchange.com/a/31009;."
 	(delete-region (point) end))))
 (define-key minibuffer-local-filename-completion-map
   [C-backspace] #'up-directory)
+(require 'org)
+(defun push-1-week ()
+  "Copy the timestamp at point as the first line under the heading, +1 week.
+Then delete any repeater from the timestamp at point and move to hour."
+  (interactive)
+  (unless (org-at-timestamp-p 'lax)
+    (user-error "Not on an org timestamp"))
+  (org-with-wide-buffer
+   (beginning-of-line)
+   (save-excursion
+     (let
+         ;; Store the current line as a string with the newline.
+         ((timestamp (thing-at-point 'line t)))
+       ;; Move point to under the containing org heading and past any
+       ;; metadata drawers.
+       (org-end-of-meta-data)
+       ;; Paste the timestamp line, go to it, and increment by 1 week.
+       (insert timestamp)
+       (forward-line -1)
+       (org-timestamp-change 7 'day)))
+   ;; Remove any +1w recurrance from the org timestamp at point.
+   (when (re-search-forward org-repeat-re (line-end-position) t)
+     (delete-region
+      (save-excursion
+        (goto-char (match-beginning 1))
+        (skip-chars-backward " ")
+        (point))
+      (match-end 1)))
+   ;; Move to the hour value of the org timestamp.
+   (when (re-search-forward "\\([0-9]\\{1,2\\}\\):[0-9]\\{2\\}" (line-end-position) t)
+     (goto-char (match-beginning 1)))))
 
 ;; Package specific configuration.
 ;;
